@@ -33,15 +33,15 @@ hai phía bánh (m), $\Delta t$ là chu kỳ điều khiển (s).
 
 Robot có 4 bánh, hai bánh cùng phía nhận cùng một vận tốc đích. Với lệnh $(v, \omega)$:
 
-$$
+```math
 v_L = v - \omega \frac{W}{2}, \qquad v_R = v + \omega \frac{W}{2}
-$$
+```
 
 Nếu một phía vượt giới hạn $v_{max}$ (`max_linear`), cả hai được chia cùng một hệ số để **giữ nguyên độ cong** quỹ đạo:
 
-$$
+```math
 s = \max\left(1, \frac{|v_L|}{v_{max}}, \frac{|v_R|}{v_{max}}\right), \qquad v_L \leftarrow \frac{v_L}{s}, \quad v_R \leftarrow \frac{v_R}{s}
-$$
+```
 
 **Vì sao $W$ lớn hơn khoảng cách bánh thật?** Bánh Mecanum (và mọi xe 4 bánh lái kiểu vi sai) bị trượt ngang khi xoay.
 Bánh phải quay nhiều hơn lý thuyết mới xoay được một vòng, tương đương một khoảng cách "hiệu dụng" lớn hơn.
@@ -59,38 +59,38 @@ Vòng điều khiển chạy trên Raspberry Pi ở 20 Hz (`motion_bridge` → `
 
 Mỗi gói encoder mang mốc thời gian $t$ (ms) và số xung tích luỹ $c_i$ của 4 bánh. Hiệu số xung được tính có xử lý tràn số 32-bit:
 
-$$
+```math
 \Delta c_i = \big((c_i - c_i^{prev} + 2^{31}) \bmod 2^{32}\big) - 2^{31}
-$$
+```
 
-$$
+```math
 d_i = \Delta c_i \cdot k_i, \qquad \hat v_i = \frac{d_i}{\Delta t}
-$$
+```
 
 với $k_i$ là hệ số mét/xung của bánh $i$ (`meters_per_count`, có dấu).
 
 ### 2.2. PI với feedforward
 
-Với vận tốc đích $v_i^{\ast}$, dấu $\sigma = \operatorname{sign}(v_i^{\ast})$, sai số được quy về chiều chuyển động:
+Với vận tốc đích $v_i^{\ast}$, dấu $\sigma = \mathrm{sign}(v_i^{\ast})$, sai số được quy về chiều chuyển động:
 
-$$
+```math
 e = (v_i^{\ast} - \hat v_i)\,\sigma
-$$
+```
 
-$$
+```math
 u_{ff} = P_k + (P_{max} - P_k)\,\min\!\left(1, \frac{|v_i^{\ast}|}{v_{max}}\right)
-$$
+```
 
-$$
+```math
 u = u_{ff} + K_p\, e + I, \qquad I \leftarrow I + K_i\, e\, \Delta t
-$$
+```
 
 - $P_{max}$ = `max_pwm` (120), $K_p = 300$, $K_i = 2000$.
 - $P_k$ là mức bù **ma sát động** (bằng 50 % mức khởi động đã học, mục 2.3).
 - **Chống bão hoà tích phân (conditional integration):** chỉ cập nhật $I$ khi $u$ còn trong $[0, P_{max}]$,
   hoặc khi sai số đang kéo $u$ quay lại khoảng đó.
 - Tích phân được đặt lại khi vận tốc đích về 0 hoặc đổi chiều.
-- **Giới hạn gia tốc PWM:** $u_k \le u_{k-1} + 400\,\Delta t$. Chỉ giới hạn khi tăng; giảm và dừng áp dụng ngay để an toàn.
+- **Giới hạn gia tốc PWM:** $u_k \le u_{k-1} + 400\ \Delta t$. Chỉ giới hạn khi tăng; giảm và dừng áp dụng ngay để an toàn.
 
 ### 2.3. Bù ma sát tĩnh tự học
 
@@ -98,20 +98,20 @@ $$
 Với lệnh nhỏ, $u_{ff}$ chỉ khoảng 10–20, không thắng được ma sát tĩnh. Bánh đứng im cho tới khi tích phân cộng dồn đủ,
 mất 2–3 s, nên xe trông như "đứng chết".
 
-**Cơ chế:** gọi $B_m$ là mức khởi động đã học, với $m \in \{\text{thẳng}, \text{xoay}\}$
+**Cơ chế:** gọi $B_m$ là mức khởi động đã học, với $m \in \lbrace \text{thẳng}, \text{xoay} \rbrace$
 (xoay khi $v_L v_R < 0$). Khởi tạo bằng `start_pwm` (35) và `turn_start_pwm` (60).
 
 Khi bánh có lệnh nhưng chưa quay ($\hat v_i \sigma < 0{,}004$ m/s):
 
-$$
+```math
 b_i \leftarrow \min\big(P_{max},\ \max(b_i,\ 0{,}9\,B_m) + 300\,\Delta t\big), \qquad u \leftarrow \max(u, b_i)
-$$
+```
 
 Ngay khi encoder báo bánh đã quay, mức PWM vừa dùng được học lại và xoá tăng cường:
 
-$$
+```math
 B_m \leftarrow 0{,}7\,B_m + 0{,}3\,u_{k-1}, \qquad b_i \leftarrow 0
-$$
+```
 
 Kết quả trên mô hình động cơ có ma sát tĩnh (cần PWM 65 khi đi thẳng, 95 khi xoay):
 
@@ -127,9 +127,9 @@ Kết quả trên mô hình động cơ có ma sát tĩnh (cần PWM 65 khi đi 
 
 Khi quét bản đồ, PWM tỉ lệ trực tiếp với lệnh, không qua PI:
 
-$$
+```math
 u = P_{low} + (P_{max} - P_{low})\,|d|, \qquad d \in [-1, 1]
-$$
+```
 
 với $P_{low} = \max(P_{min},\ P_{start})$, trong đó $P_{min}$ là `min_pwm` và $P_{start}$ là `start_pwm` (đi thẳng) hoặc `turn_start_pwm` (xoay tại chỗ), để lệnh nhỏ từ D-pad vẫn làm bánh quay.
 
@@ -150,21 +150,21 @@ PWM bị ép về 0 khi có một trong các điều kiện:
 
 Từ quãng đường từng bánh, lấy trung bình hai bánh mỗi phía:
 
-$$
+```math
 \Delta_L = \frac{d_{L1} + d_{L2}}{2}, \qquad \Delta_R = \frac{d_{R1} + d_{R2}}{2}
-$$
+```
 
-$$
+```math
 \Delta s = \frac{\Delta_L + \Delta_R}{2}, \qquad \Delta\theta = \frac{\Delta_R - \Delta_L}{W}
-$$
+```
 
 Tích phân theo **góc giữa bước** (chính xác hơn Euler khi xe vừa đi vừa quay):
 
-$$
+```math
 x \leftarrow x + \Delta s \cos\!\left(\theta + \tfrac{\Delta\theta}{2}\right), \quad
 y \leftarrow y + \Delta s \sin\!\left(\theta + \tfrac{\Delta\theta}{2}\right), \quad
 \theta \leftarrow \theta + \Delta\theta
-$$
+```
 
 Kết quả được xuất lên `/odom` và TF `odom → base_link`. Phương sai hướng (0,10) đặt lớn hơn phương sai vị trí (0,02),
 vì bánh trượt khi xoay làm góc kém tin cậy hơn quãng đường. AMCL và SLAM dùng lidar để sửa sai lệch này.
@@ -177,17 +177,17 @@ Lệnh: `ros2 run yahboom_4wd calibrate --distance D`.
 
 **Chặng thẳng** (đi đúng $D$ mét): với $\Delta c_i$ là số xung từng bánh,
 
-$$
+```math
 k_i = \frac{D}{\Delta c_i}
-$$
+```
 
 Dấu của $k_i$ tự phản ánh chiều đếm của encoder, nên không cần biết encoder đếm lên hay xuống khi xe tiến.
 
 **Chặng xoay** (xoay tại chỗ ngược chiều kim đồng hồ đúng $2\pi$):
 
-$$
+```math
 W = \frac{\Delta_R - \Delta_L}{2\pi}
-$$
+```
 
 **Điều kiện hợp lệ:** mọi bánh thay đổi ít nhất 10 xung; khi xoay, phía trái lùi ($\Delta_L < 0$) và phía phải tiến
 ($\Delta_R > 0$); $0{,}05 \le W \le 0{,}8$ m. File cấu hình chỉ được ghi khi cả hai chặng hợp lệ.
@@ -202,9 +202,9 @@ Cấu hình: `config/slam.yaml`, chế độ `mapping`, chạy trực tuyến kh
 
 Với mỗi scan mới, SLAM tìm tư thế $\mathbf{x} = (x, y, \theta)$ cực đại hoá độ trùng khớp giữa các điểm scan và bản đồ cục bộ:
 
-$$
+```math
 \mathbf{x}^{\ast} = \arg\max_{\mathbf{x} \in \mathcal{S}} \sum_{j} M\big(T_{\mathbf{x}}\, \mathbf{p}_j\big)
-$$
+```
 
 - $\mathbf{p}_j$: điểm scan; $T_{\mathbf{x}}$: phép biến đổi theo tư thế thử; $M$: bản đồ xác suất chiếm chỗ đã làm mờ.
 - $\mathcal{S}$: cửa sổ tìm quanh dự đoán từ odometry, kích thước 0,5 m (`correlation_search_space_dimension`).
@@ -218,9 +218,9 @@ Mỗi scan được khớp trở thành một nút; ràng buộc giữa các nú
 Khi robot quay lại khu vực cũ (tìm trong bán kính 3 m), SLAM khớp scan hiện tại với scan cũ để tạo **ràng buộc đóng vòng**.
 Toàn bộ đồ thị được tối ưu:
 
-$$
+```math
 \min_{\mathbf{x}_1..\mathbf{x}_n} \sum_{(i,j)} \rho\Big(\mathbf{e}_{ij}^\top \Omega_{ij}\, \mathbf{e}_{ij}\Big)
-$$
+```
 
 - $\mathbf{e}_{ij}$: sai lệch giữa phép biến đổi đo được và phép biến đổi suy ra từ hai tư thế.
 - $\Omega_{ij}$: ma trận thông tin (độ tin cậy) của ràng buộc.
@@ -256,17 +256,17 @@ Tường dày mỏng bất kỳ, vật nhiều ô, ranh giới với vùng chưa
 
 Cấu hình: `config/nav2.yaml`, mục `amcl`.
 
-AMCL ước lượng phân bố tư thế robot bằng tập hạt $\{(\mathbf{x}^{[m]}, w^{[m]})\}$.
+AMCL ước lượng phân bố tư thế robot bằng tập hạt $\lbrace (\mathbf{x}^{[m]}, w^{[m]}) \rbrace$.
 
 ### 7.1. Bước dự đoán (mô hình chuyển động vi sai)
 
 Chuyển động odometry giữa hai lần cập nhật được tách thành *quay – tịnh tiến – quay* $(\delta_{r1}, \delta_t, \delta_{r2})$.
 Mỗi hạt nhận một mẫu nhiễu có phương sai tỉ lệ với chuyển động:
 
-$$
+```math
 \hat\delta_{r1} = \delta_{r1} - \mathcal{N}\big(0,\ \alpha_1 \delta_{r1}^2 + \alpha_2 \delta_t^2\big), \quad
 \hat\delta_t = \delta_t - \mathcal{N}\big(0,\ \alpha_3 \delta_t^2 + \alpha_4(\delta_{r1}^2 + \delta_{r2}^2)\big)
-$$
+```
 
 Tham số: $\alpha_1 = \alpha_2 = 0{,}18$, $\alpha_3 = \alpha_4 = 0{,}2$ (đặt khá lớn vì bánh trượt khi xoay).
 
@@ -274,9 +274,9 @@ Tham số: $\alpha_1 = \alpha_2 = 0{,}18$, $\alpha_3 = \alpha_4 = 0{,}2$ (đặt
 
 Với mỗi tia lidar (lấy 120 tia), điểm cuối tia được chiếu lên bản đồ; $d$ là khoảng cách tới ô chiếm gần nhất:
 
-$$
+```math
 p(z \mid \mathbf{x}, m) = z_{hit}\, \frac{1}{\sqrt{2\pi}\sigma} e^{-d^2/2\sigma^2} + \frac{z_{rand}}{z_{max}}
-$$
+```
 
 với $z_{hit} = 0{,}7$, $z_{rand} = 0{,}2$, $\sigma = 0{,}15$ m. Trọng số hạt là tích xác suất các tia.
 *Beam skip* bỏ qua những tia không khớp với đa số hạt (thường do vật cản động), tránh làm sai định vị.
@@ -286,9 +286,9 @@ với $z_{hit} = 0{,}7$, $z_{rand} = 0{,}2$, $\sigma = 0{,}15$ m. Trọng số h
 Số hạt thay đổi trong khoảng 700–2 500. Số hạt cần thiết được chọn sao cho sai số giữa phân bố mẫu và phân bố thật
 không vượt $\varepsilon = 0{,}05$ với xác suất $1 - \delta = 0{,}99$:
 
-$$
+```math
 n = \frac{k-1}{2\varepsilon}\left(1 - \frac{2}{9(k-1)} + \sqrt{\frac{2}{9(k-1)}}\, z_{1-\delta}\right)^3
-$$
+```
 
 với $k$ là số ô lưới trạng thái có ít nhất một hạt. Khi robot chắc chắn về vị trí, ít hạt; khi mơ hồ, nhiều hạt.
 
@@ -320,7 +320,7 @@ Xoá các nhóm ô chiếm có ít hơn 2 ô liên thông (8 hướng), loại b
 
 Mọi ô cách vật cản gần nhất một khoảng $d$ nhận chi phí giảm theo hàm mũ:
 
-$$
+```math
 C(d) =
 \begin{cases}
 254 & d = 0 \\
@@ -328,7 +328,7 @@ C(d) =
 252\, e^{-\alpha\,(d - r_{ins})} & r_{ins} < d \le r_{inf} \\
 0 & d > r_{inf}
 \end{cases}
-$$
+```
 
 - $r_{ins}$: bán kính nội tiếp của footprint (robot chắc chắn va nếu tâm vào vùng này).
 - $r_{inf}$: bán kính phình (0,42 m global, 0,35 m local); $\alpha$: `cost_scaling_factor` = 5.
@@ -343,9 +343,9 @@ Cấu hình: `planner_server.GridBased` trong `nav2.yaml`.
 
 Thuật toán **A\*** trên lưới global costmap, mở rộng 8 hướng. Với ô hiện tại $n$ và ô kế $n'$:
 
-$$
+```math
 g(n') = g(n) + \ell(n, n')\,\Big(1 + \lambda\,\frac{C(n')}{252}\Big), \qquad f(n') = g(n') + h(n')
-$$
+```
 
 - $\ell$: độ dài bước (1 hoặc $\sqrt 2$ ô); $C$: chi phí costmap; $\lambda$ = `cost_travel_multiplier` = 8.
 - $h$: khoảng cách Euclid tới đích (heuristic chấp nhận được, nên A\* cho đường tối ưu theo hàm chi phí trên).
@@ -366,9 +366,9 @@ Bộ bám đường mặc định (`FollowPath`), chạy 20 Hz.
 2. Biểu diễn điểm đó trong khung robot: $(x_l, y_l)$.
 3. Độ cong của cung tròn đi qua robot và điểm nhìn trước:
 
-$$
+```math
 \kappa = \frac{2\, y_l}{x_l^2 + y_l^2}, \qquad \omega = v\,\kappa
-$$
+```
 
 ### 10.2. Điều tiết vận tốc (regulation)
 
@@ -401,7 +401,7 @@ Bộ điều khiển `FollowPathMPPI` (Model Predictive Path Integral), đổi s
 Mỗi chu kỳ:
 
 1. **Lấy mẫu:** sinh $K = 700$ chuỗi lệnh $V_k = U + \epsilon_k$ dài $T = 50$ bước, mỗi bước $\Delta t = 0{,}05$ s (nhìn trước 2,5 s).
-   Nhiễu $\epsilon \sim \mathcal{N}(0, \operatorname{diag}(\sigma_v^2, \sigma_\omega^2))$, $\sigma_v = 0{,}05$, $\sigma_\omega = 0{,}2$.
+   Nhiễu $\epsilon \sim \mathcal{N}(0, \mathrm{diag}(\sigma_v^2, \sigma_\omega^2))$, $\sigma_v = 0{,}05$, $\sigma_\omega = 0{,}2$.
    Mỗi chuỗi bị cắt theo giới hạn vận tốc và gia tốc.
 2. **Mô phỏng:** tích phân động học vi sai cho từng chuỗi, được $K$ quỹ đạo.
 3. **Chấm điểm:** $J_k = \sum_c J_c(\text{quỹ đạo}_k)$ với các critic:
@@ -416,9 +416,9 @@ Mỗi chu kỳ:
 
 4. **Kết hợp:** trung bình có trọng số softmax
 
-$$
+```math
 w_k = \frac{\exp\!\big(-\tfrac{1}{\lambda}(J_k - J_{min})\big)}{\sum_j \exp\!\big(-\tfrac{1}{\lambda}(J_j - J_{min})\big)}, \qquad U \leftarrow \sum_k w_k V_k
-$$
+```
 
 5. Gửi lệnh đầu tiên của $U$, dịch chuỗi sang trái để làm nghiệm khởi tạo cho chu kỳ sau.
 
@@ -484,15 +484,15 @@ Node `workflow` (máy trạng thái, xem sơ đồ trong README).
 
 Với robot ở $(x_r, y_r, \theta_r)$ và điểm đích $(x_g, y_g)$:
 
-$$
-\psi = \operatorname{atan2}(y_g - y_r,\ x_g - x_r), \qquad \text{goal} = (x_g, y_g, \psi)
-$$
+```math
+\psi = \mathrm{atan2}(y_g - y_r,\ x_g - x_r), \qquad \text{goal} = (x_g, y_g, \psi)
+```
 
 Hướng đích bằng hướng di chuyển tới nó, để robot không phải xoay khi tới nơi. Chặng dùng behavior tree:
 
-$$
+```math
 \text{reverse.xml nếu } \|\mathbf{g} - \mathbf{r}\| \le 0{,}7 \text{ m và } \cos(\psi - \theta_r) < -0{,}85, \quad \text{ngược lại waypoint.xml}
-$$
+```
 
 tức điểm gần và nằm sau lưng (lệch hơn khoảng 148°) thì lùi thẳng tới thay vì quay đầu.
 Chặng thường chỉ kiểm tra vị trí (sai số 0,1 m).
@@ -523,13 +523,13 @@ Bản đồ mới chỉ thay bản đồ cũ khi đã lưu và lọc thành côn
 
 D-pad là tín hiệu nhị phân (−1, 0, 1). Node `gamepad` chuyển thành lệnh vận tốc:
 
-$$
+```math
 v^{\ast} = d \cdot v_{max} \cdot \ell \cdot \begin{cases}1 & d > 0 \\ 0{,}5 & d < 0\end{cases}, \qquad
 \omega^{\ast} = t \cdot \omega_{max} \cdot \ell \cdot \begin{cases}0{,}6 & d \ne 0 \\ 1 & d = 0\end{cases}
-$$
+```
 
-- $d$: Lên/Xuống, $t$: Trái/Phải (trái là dương, quay ngược chiều kim đồng hồ), $\ell \in \{0{,}4;\ 0{,}7;\ 1\}$ đổi bằng L1/R1.
-- **Tăng mềm:** $|v|$ tăng tối đa $0{,}35\,\Delta t$ m/s mỗi chu kỳ, $|\omega|$ tối đa $1{,}5\,\Delta t$ rad/s.
+- $d$: Lên/Xuống, $t$: Trái/Phải (trái là dương, quay ngược chiều kim đồng hồ), $\ell \in \lbrace 0{,}4;\ 0{,}7;\ 1 \rbrace$ đổi bằng L1/R1.
+- **Tăng mềm:** $|v|$ tăng tối đa $0{,}35\ \Delta t$ m/s mỗi chu kỳ, $|\omega|$ tối đa $1{,}5\ \Delta t$ rad/s.
 - **Giảm tức thì:** nhả nút, đổi chiều hoặc giảm mức thì áp dụng ngay (an toàn).
 - **Khoá an toàn:** sau khi kết nối phải nhả hết D-pad một lần thì lệnh mới có hiệu lực.
 

@@ -615,7 +615,7 @@ Phần này trình bày ngắn gọn. Công thức đầy đủ ở [docs/thuat-
 ### 11.1. Điều khiển động cơ và odometry
 
 - **Động học vi sai:** $v_{L,R} = v \mp \omega \frac{W}{2}$, với $W$ là khoảng cách hiệu dụng đo khi hiệu chuẩn.
-- **PI tốc độ từng bánh (20 Hz):** PWM = feedforward + $K_p e$ + $K_i \int e\,dt$ ($K_p = 300$, $K_i = 2000$),
+- **PI tốc độ từng bánh (20 Hz):** PWM = feedforward + $K_p e$ + $K_i \int e\ dt$ ($K_p = 300$, $K_i = 2000$),
   chống bão hoà tích phân, giới hạn tăng PWM 400/s.
 - **Bù ma sát tĩnh tự học:** bánh có lệnh mà encoder chưa quay thì PWM được đẩy nhanh từ khoảng 90 % mức khởi động
   đã học; khi bánh bắt đầu quay, mức khởi động được cập nhật. Trên mô hình động cơ có ma sát, bánh quay sau khoảng
