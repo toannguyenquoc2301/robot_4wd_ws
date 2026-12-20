@@ -1,0 +1,92 @@
+# Thông số mô phỏng, lấy theo gói yahboom_4wd (hardware.yaml + nav2.yaml).
+# Sửa file này rồi bấm F5 trong cửa sổ mô phỏng để nạp lại.
+
+robot:
+  footprint_half_length: 0.12     # footprint Nav2 24 x 20 cm
+  footprint_half_width: 0.10
+  body_length: 0.230              # chỉ để vẽ
+  body_width: 0.150
+  wheelbase: 0.170
+  wheel_track: 0.167
+  wheel_diameter: 0.060
+  wheel_width: 0.025
+  lidar_x: 0.065                  # tâm lidar lệch về phía trước
+  max_linear: 0.14                # m/s
+  max_angular: 0.4                # rad/s
+  response_time: 0.15             # trễ bậc nhất của bộ PI bánh (s)
+  slip: 0.03                      # độ trượt ngẫu nhiên (0 = lý tưởng)
+
+lidar:                            # Slamtec C1
+  rays: 360
+  range_min: 0.05
+  range_max: 12.0
+  noise: 0.008                    # độ lệch chuẩn (m)
+  rate: 10.0                      # Hz
+
+costmap:
+  resolution: 0.05
+  mark_range: 4.0                 # chỉ đánh dấu vật cản trong bán kính này
+  clear_range: 5.0
+  global_inflation: 0.42
+  global_scaling: 4.0
+  local_inflation: 0.35
+  local_scaling: 6.0
+  local_window: 3.0               # local costmap 3 x 3 m quanh robot
+
+planner:
+  rate: 2.0                       # vẽ lại đường 2 lần/giây (như behavior tree)
+
+controller: rpp                   # rpp (mặc định như robot thật) | mppi; phím M để đổi khi chạy
+
+mppi:
+  time_steps: 50
+  model_dt: 0.05
+  batch_size: 700
+  vx_min: -0.05
+  vx_std: 0.08
+  wz_std: 0.3
+  ax_max: 0.6
+  ax_min: -0.8
+  az_max: 1.2
+  temperature: 0.15              # tương đối theo độ phân tán chi phí mỗi chu kỳ
+  smoothing_window: 5             # làm mượt chuỗi lệnh (bước)
+  cost_weight: 3.8                # CostCritic
+  goal_weight: 5.0
+  goal_threshold: 0.8
+  goal_angle_weight: 3.0
+  goal_angle_threshold: 0.4
+  path_align_weight: 14.0
+  path_align_threshold: 0.5
+  path_occupancy_ratio: 0.05
+  path_follow_weight: 5.0
+  path_follow_lookahead: 0.8      # m trên đường, tương đương offset_from_furthest
+  path_angle_weight: 2.0
+  path_angle_max: 1.0
+  prefer_forward_weight: 5.0
+
+rpp:
+  lookahead: 0.32
+  min_speed: 0.05
+  regulated_radius: 0.6
+  rotate_to_heading_angle: 0.6
+  approach_distance: 0.5
+
+collision_monitor:
+  enabled: true
+  time_before_collision: 1.0
+  simulate_ahead_time: 2.0
+
+goal:
+  xy_tolerance: 0.10
+  yaw_tolerance: 0.35             # chỉ áp dụng chặng về HOME
+
+recovery:
+  progress_distance: 0.05         # progress checker: quãng đường còn lại phải giảm 5 cm ...
+  progress_time: 10.0             # ... trong 10 s, nếu không -> hồi phục
+  retries: 30                     # vòng hồi phục của behavior tree
+  wait_short: 2.0
+  wait_long: 3.0
+  backup_distance: 0.10
+  backup_speed: 0.05
+  auto_retries: 3                 # workflow tự gửi lại đúng đích
+  retry_delay: 4.0

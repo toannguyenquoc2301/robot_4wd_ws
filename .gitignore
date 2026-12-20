@@ -1,0 +1,16 @@
+# Sản phẩm build của colcon
+build/
+install/
+log/
+
+# Dữ liệu riêng của từng robot (hiệu chuẩn, bản đồ)
+yahboom_state/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Mô phỏng: thế giới người dùng tự lưu
+simulator/worlds/cua_toi.json

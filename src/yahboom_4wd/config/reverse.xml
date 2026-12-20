@@ -1,0 +1,48 @@
+<!--
+  Chặng ngắn phía sau xe: lùi bằng RPP cho phép lùi.
+  Chiến lược: ưu tiên chạy êm và đi thẳng tới đích:
+  - Đường toàn cục chỉ tính lại khi đường cũ bị chặn hẳn (IsPathValid) hoặc sau 2 s. Không đổi
+    đường liên tục theo người đi lại, nên xe không bị lắc trái/phải.
+  - Controller ReversePath (RPP, cho phép lùi).
+  - Controller lỗi: xoá local costmap rồi chạy tiếp ngay, không bỏ cuộc.
+  - Vẫn kẹt: xoá cả hai costmap + chờ 2 s, rồi chờ 3 s (không lùi mù); tối đa 30 vòng.
+    Sau đó workflow tự gửi lại đúng đích 3 lần trước khi tạm dừng. Nút B huỷ ngay.
+-->
+<root BTCPP_format="4" main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+    <RecoveryNode number_of_retries="30" name="KeepTrying">
+      <PipelineSequence name="NavigateWithReplanning">
+        <RateController hz="2.0">
+          <Fallback name="ReplanIfNeeded">
+            <ReactiveSequence name="KeepCurrentPath">
+              <Inverter><PathExpiringTimer seconds="2.0" path="{path}"/></Inverter>
+              <IsPathValid path="{path}"/>
+            </ReactiveSequence>
+            <RecoveryNode number_of_retries="1" name="ComputePathRecovery">
+              <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased" error_code_id="{compute_path_error_code}"/>
+              <Sequence>
+                <WouldAPlannerRecoveryHelp error_code="{compute_path_error_code}"/>
+                <ClearEntireCostmap name="ClearGlobalCostmap-Context" service_name="global_costmap/clear_entirely_global_costmap"/>
+              </Sequence>
+            </RecoveryNode>
+          </Fallback>
+        </RateController>
+        <RecoveryNode number_of_retries="2" name="FollowPathRecovery">
+          <FollowPath path="{path}" controller_id="ReversePath" goal_checker_id="waypoint_checker" progress_checker_id="progress_checker" error_code_id="{follow_path_error_code}"/>
+          <ClearEntireCostmap name="ClearLocalCostmap-Context" service_name="local_costmap/clear_entirely_local_costmap"/>
+        </RecoveryNode>
+      </PipelineSequence>
+      <ReactiveFallback name="RecoveryFallback">
+        <GoalUpdated/>
+        <RoundRobin name="RecoveryActions">
+          <Sequence name="ClearAndWait">
+            <ClearEntireCostmap name="ClearLocalCostmap-Subtree" service_name="local_costmap/clear_entirely_local_costmap"/>
+            <ClearEntireCostmap name="ClearGlobalCostmap-Subtree" service_name="global_costmap/clear_entirely_global_costmap"/>
+            <Wait wait_duration="2.0"/>
+          </Sequence>
+          <Wait wait_duration="3.0"/>
+        </RoundRobin>
+      </ReactiveFallback>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>

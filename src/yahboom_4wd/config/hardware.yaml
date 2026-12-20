@@ -1,0 +1,26 @@
+# Cổng USB đã xác nhận trên Raspberry Pi.
+motor_port: /dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0
+lidar_port: /dev/serial/by-id/usb-Silicon_Labs_CP2102N_USB_to_UART_Bridge_Controller_e44c3c563631f1119d7c8d5f30d20014-if00-port0
+# Hai kênh mỗi bên, dấu âm chỉ dùng nếu lệnh dương trên kênh đó quay lùi.
+left_channels: [1, 2]
+right_channels: [3, 4]
+# Bốn hệ số có dấu theo thứ tự M1–M4, đơn vị mét mỗi xung.
+meters_per_count: []
+# Khoảng cách hiệu dụng giữa hai phía lấy từ phép thử quay, mét.
+track_width: null
+wheel_diameter_mm: 60.0
+# Vị trí laser so với base_link: [x, y, z, roll, pitch, yaw], mét và radian.
+lidar_pose: [0.0, 0.0, 0.20, 0.0, 0.0, 3.141592653589793]
+# Biên dạng nhìn từ trên xuống: [[x1,y1],[x2,y2],...], mét.
+footprint: [[-0.12, -0.10], [0.12, -0.10], [0.12, 0.10], [-0.12, 0.10]]
+max_pwm: 120
+# Chỉ điền sau khi đo ngưỡng khởi động. 0 dùng điều khiển tuyến tính.
+min_pwm: 0
+max_linear: 0.14
+max_angular: 0.4
+# PWM khởi động (thắng ma sát tĩnh) khi bánh đứng yên: đi thẳng / xoay tại chỗ.
+# Đây chỉ là giá trị ban đầu; motion_bridge tự học lại mức thực tế khi chạy.
+start_pwm: 35
+turn_start_pwm: 60
+# Mô hình RViz nhỏ hơn footprint bao nhiêu mét mỗi chiều (chỉ hình vẽ, không ảnh hưởng điều hướng).
+model_shrink: 0.035

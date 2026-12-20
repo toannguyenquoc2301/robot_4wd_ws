@@ -1,0 +1,50 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Chạy mô phỏng (RPP, mặc định)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "sim",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Chạy mô phỏng (MPPI)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "sim",
+      "args": [
+        "--controller",
+        "mppi"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Mở thế giới đã lưu (worlds/cua_toi.json)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "sim",
+      "args": [
+        "--world",
+        "worlds/cua_toi.json"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Chạy sẵn một lượt 3 điểm",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "sim",
+      "args": [
+        "--waypoints",
+        "6.3,1.6;6.3,4.3;1.2,3.0"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    }
+  ]
+}

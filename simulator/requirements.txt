@@ -1,0 +1,5 @@
+pygame-ce
+numpy
+scipy
+pyyaml
+pytest
