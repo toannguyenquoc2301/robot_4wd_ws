@@ -447,7 +447,7 @@ sudo usermod -aG dialout,input $USER
 > Mã nguồn dùng đường dẫn cố định `~/robot_4wd_ws`, vì vậy hãy clone vào đúng thư mục này.
 
 ```bash
-git clone <ĐỊA_CHỈ_REPOSITORY> ~/robot_4wd_ws
+git clone https://github.com/toannguyenquoc2301/robot_4wd_ws ~/robot_4wd_ws
 cd ~/robot_4wd_ws
 source /opt/ros/jazzy/setup.bash
 
